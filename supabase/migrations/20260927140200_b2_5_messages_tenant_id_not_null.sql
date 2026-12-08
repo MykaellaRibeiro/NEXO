@@ -1,0 +1,13 @@
+-- ============================================================================
+-- B2.5 (3/3) — messages.tenant_id NOT NULL.
+--
+-- Os 8 INSERTs de messages mandam tenant_id (B2.5 passo 1): api.ts:2420,
+-- evolution-webhook:358, zapi-webhook:495, whatsapp-webhook:410,
+-- _shared/gravar-lead.ts:568, simulate-audio-webhook:178,
+-- test-whatsapp-message:192, whatsapp-sender:388 (o `?? null` dele é barrado
+-- antes pela guarda `fila_sem_tenant`, whatsapp-sender:124). Nenhuma função SQL
+-- insere em messages. A única linha nula foi corrigida em 20260927140100.
+--
+-- SET NOT NULL varre a tabela sob ACCESS EXCLUSIVE; em ~800 linhas é instantâneo.
+-- ============================================================================
+alter table public.messages alter column tenant_id set not null;

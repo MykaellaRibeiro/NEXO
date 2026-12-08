@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- e107: instalar como aplicativo no celular (manifesto + ícones em public/). -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#070414" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Nexo" />
+    <!-- Tema antes de qualquer CSS (docs/04-DESIGN.md §2): sem piscar. Mesma chave e
+         mesma regra de src/hooks/useTheme.tsx. -->
+    <script>
+      (function () {
+        try {
+          var p = localStorage.getItem('nexo-theme');
+          var escuro = p === 'dark' || (p === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', escuro);
+        } catch (e) {}
+      })();
+    </script>
+    <!-- Arquivo antigo depois de uma publicação: um index.html guardado pede um
+         JS de entrada que não existe mais, a hospedagem devolve HTML no lugar
+         e nada do app roda (tela branca). Erro de carga do script de entrada
+         recarrega a página UMA vez. A marca no sessionStorage impede o laço:
+         só src/main.tsx a apaga, quando a entrada de fato roda. Na segunda
+         falha seguida, mostra um aviso em vez da tela branca.
+         SÓ O SCRIPT DE ENTRADA: falha de qualquer outro script é ignorada. Ele
+         é identificado pelo caminho, porque o Vite troca a tag no build e não
+         guarda id nem data-*: /src/main.tsx no dev, /assets/index-<hash>.js no
+         build (nome padrão: o vite.config.ts não muda base nem entryFileNames). -->
+    <script>
+      (function () {
+        var MARCA = 'nexo.recarga-entrada';
+        var ENTRADA = /^\/(src\/main\.tsx|assets\/index-[\w-]+\.js)$/;
+        window.addEventListener('error', function (e) {
+          var alvo = e.target;
+          if (!alvo || alvo.tagName !== 'SCRIPT' || alvo.type !== 'module' || !alvo.src) return;
+          if (!ENTRADA.test(new URL(alvo.src, location.href).pathname)) return;
+          var jaRecarregou = true;
+          try {
+            jaRecarregou = sessionStorage.getItem(MARCA) === '1';
+            if (!jaRecarregou) sessionStorage.setItem(MARCA, '1');
+          } catch (_) {
+            // Sem storage, ou setItem lançou depois do getItem: sem marca não há
+            // como saber se já recarregou, então não recarrega, só avisa.
+            jaRecarregou = true;
+          }
+          if (!jaRecarregou) { location.reload(); return; }
+          var raiz = document.getElementById('root');
+          if (!raiz) return;
+          raiz.innerHTML =
+            '<div role="alert" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;font-family:sans-serif;text-align:center">' +
+            '<p>Não conseguimos carregar.</p>' +
+            '<button type="button" style="padding:8px 16px;border-radius:8px;border:1px solid #888;cursor:pointer">Tentar de novo</button></div>';
+          raiz.querySelector('button').addEventListener('click', function () { location.reload(); });
+        }, true);
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nexo</title>
+    <meta name="description" content="Empresas pequenas e médias que vendem pelo WhatsApp perdem lead por três motivos: demoram pra responder, não sabem de qual anúncio o lead veio, e o vendedor não tem o catálogo na mão quando o cliente pergunta preço." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- F127: a SemiBold e a Bold não são pré-carregadas (seguravam a carga ~150 ms no Lighthouse);
+         até chegarem, a "Aventa Reserva" (src/index.css), com as medidas delas, evita o pulo. -->
+
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

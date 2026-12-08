@@ -1,0 +1,31 @@
+-- ============================================================================
+-- whatsapp_provider ganha o valor 'evolution'
+-- ============================================================================
+-- O enum nasceu com dois valores em 20260714152224:5 ('cloud_api', 'zapi'), e
+-- ate aqui o banco RECUSAVA gravar 'evolution' — nao com erro de aplicacao, com
+-- erro de tipo do Postgres. Sem este valor, nenhuma configuracao de tenant
+-- consegue apontar para um servidor Evolution.
+--
+-- ESTE ARQUIVO ESTA SOZINHO DE PROPOSITO, e nao junto da coluna
+-- `evolution_base_url` (20260908120100). Um valor novo de enum nao pode ser
+-- USADO na mesma transacao em que foi adicionado; o `supabase db push` roda cada
+-- arquivo de migration em uma transacao. Enquanto este arquivo so adiciona o
+-- valor e nao o usa, juntar as duas DDLs seria pedir a falha na primeira vez que
+-- a cadeia for replayada do zero — que e exatamente como producao vai ser
+-- montada (Passo 26). Nao junte nada aqui.
+--
+-- `IF NOT EXISTS` porque a cadeia tem que ser replayavel: rodar duas vezes nao
+-- pode falhar com "already exists". Mesma preocupacao registrada em
+-- 20260821100000_zapi_token_obrigatorio.sql:128-131.
+--
+-- O QUE ESTE ARQUIVO NAO FAZ, e nao e esquecimento:
+--   * nao mexe na constraint `nina_settings_zapi_token_required`
+--     (20260821100000:140-144). Ela e `whatsapp_provider <> 'zapi' OR
+--     coalesce(zapi_token,'') <> ''`: com provider 'evolution' o primeiro lado
+--     ja e verdadeiro, entao a linha passa SEM zapi_token. Conferido antes de
+--     escrever isto — o valor novo nao fica preso pela regra do provider antigo.
+--   * nao muda o default da coluna nem migra tenant nenhum. Todo tenant hoje
+--     continua no provider em que esta.
+--   * nao cria o provider Evolution no codigo. Isto e schema, e so.
+
+ALTER TYPE public.whatsapp_provider ADD VALUE IF NOT EXISTS 'evolution';

@@ -1,0 +1,22 @@
+-- e68 (19/11): a chave da instancia da Evolution deixa de ser legivel por `authenticated`.
+--
+-- Antes: `authenticated` tinha SELECT na coluna `evolution_api_key`, e a RLS de SELECT
+-- libera a linha para owner/admin da empresa — a chave da instancia (que controla o
+-- WhatsApp conectado: enviar, ler, desconectar) saia pela API REST para quem pedisse a
+-- coluna, mesmo nenhuma tela pedindo. Permissao que so esconde no front nao e permissao.
+-- Mesmo conserto de 20261111121000 (segredos da Cloud API).
+--
+-- Conferido em 19/11 antes de revogar:
+--   - front (src): nenhuma LEITURA da coluna. As telas usam `tem_evolution_api_key`
+--     (coluna GERADA, `coalesce(evolution_api_key,'') <> ''` — ler a gerada nao exige
+--     SELECT na de origem) e GRAVAM a chave digitada (UPDATE, que continua concedido),
+--     devolvendo so uma lista nominal sem ela (ApiSettings.tsx, OnboardingWizard.tsx:713-722);
+--   - Edges que leem a chave (whatsapp-connect, validate-setup, evolution-setup-webhook,
+--     test-whatsapp-message, archive-tenant, evolution-webhook/_shared): todas com o
+--     cliente de service_role;
+--   - `nina_settings_public` e security_invoker=false; funcoes que leem a coluna
+--     (`get_tenant_connection_for_platform`, `platform_tenant_health`,
+--     `update_tenant_connection`) sao SECURITY DEFINER; nenhuma policy cita a coluna;
+--   - `authenticated` nao tem SELECT de TABELA em nina_settings (so por coluna), entao
+--     revogar por coluna tem efeito.
+revoke select (evolution_api_key) on public.nina_settings from authenticated;

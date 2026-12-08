@@ -1,0 +1,14 @@
+-- Lentidão (medição de 11/11, item 1): `messages` sai de REPLICA IDENTITY FULL.
+--
+-- O realtime (`realtime.list_changes`) foi o maior consumidor do banco no dia medido:
+-- 41.361 chamadas, 518 s. Com FULL, todo UPDATE de `messages` (status de entrega, metadata,
+-- mídia) leva a linha ANTIGA inteira para o WAL, e a tabela tem 154 MB.
+--
+-- Conferido antes (grep de toda assinatura realtime de `messages` no `src`): só duas,
+-- `src/hooks/useConversations.ts:267` (INSERT) e `:309` (UPDATE), e as duas leem só
+-- `payload.new`; nenhuma usa a linha antiga. O filtro `tenant_id=eq.` continua valendo para
+-- INSERT/UPDATE com a identidade padrão (chave primária).
+-- `conversations` FICA FULL: o Kanban lê `payload.old` no DELETE (`Kanban.tsx:405`).
+--
+-- Para voltar: alter table public.messages replica identity full;
+alter table public.messages replica identity default;

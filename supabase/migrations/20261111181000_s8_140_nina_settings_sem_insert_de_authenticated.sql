@@ -1,0 +1,18 @@
+-- §8 140 (tech lead, 11/11): `authenticated` deixa de ter INSERT em nina_settings.
+--
+-- Antes: INSERT de TABELA (todas as colunas, inclusive segredos e as novas playbook_raw e
+-- whatsapp_connected_at), com a policy "Owners admins insert tenant nina_settings"
+-- (WITH CHECK has_tenant_role(tenant_id, owner/admin)) e o único em tenant_id.
+--
+-- Conferido em 11/11 antes de revogar:
+--   - front (src) e Edges: nenhum insert/upsert em nina_settings;
+--   - no banco, só `seed_tenant_defaults` insere (SECURITY DEFINER, dono postgres), chamada
+--     pelo gatilho `trg_tenants_seed_defaults` (AFTER INSERT em tenants, função
+--     `trg_seed_tenant_defaults` DEFINER); `create_tenant` é DEFINER — nada disso usa o grant
+--     de authenticated.
+-- SELECT por coluna e UPDATE por coluna de authenticated NÃO mudam. A policy de INSERT fica
+-- (sem grant não libera nada).
+--
+-- Definição de antes (também em docs/provas/S8-139-140.md): `grant insert on
+-- public.nina_settings to authenticated` (de tabela). Para voltar: o mesmo grant.
+revoke insert on public.nina_settings from authenticated;

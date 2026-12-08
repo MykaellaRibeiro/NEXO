@@ -1,0 +1,46 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Variáveis de ambiente / credenciais
+.env
+.env.*
+!.env.example
+
+# Credenciais e despejos de teste local — vinham de .git/info/exclude, que é por
+# máquina e não vai para o GitHub. Aqui valem em qualquer clone (Lovable, CI,
+# Claude remoto), que é o ponto: `user-token.txt` guarda token de sessão em
+# claro e um `*-out.json` da Graph API vem com dado de conta de anúncio.
+user-token.txt
+*-out.json
+*.zip
+restore-b7.sql
+backup-override.txt
+
+# Saída do Playwright (trace de falha pode conter tela com dado de tenant)
+test-results/
+playwright-report/
+
+# Estado local do CLI do Supabase (project-ref linkado, etc.) — por máquina
+supabase/.temp/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

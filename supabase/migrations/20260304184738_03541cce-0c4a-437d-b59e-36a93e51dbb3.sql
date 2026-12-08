@@ -1,0 +1,20 @@
+-- ============================================================================
+-- EDIÇÃO DE MIGRATION HISTÓRICA — exceção autorizada no Passo 4 (NEXO 2.0)
+-- ============================================================================
+-- Mesmo caso do arquivo 20260126171543: 9 `ALTER PUBLICATION supabase_realtime
+-- ADD TABLE ...` sem guarda, repetindo tabelas que já estavam na publicação.
+-- Em replay do zero aborta a cadeia com SQLSTATE 42710.
+--
+-- A exceção à regra "migration aplicada não se edita" vale porque nenhum
+-- ambiente depende do conteúdo antigo: o banco de construção está sendo
+-- reconstruído a partir desta cadeia e produção ainda não existe. A regra volta
+-- a valer quando o projeto de produção existir.
+--
+-- Removidas em vez de guardadas: as 9 tabelas já entram na publicação em
+-- 20251126124558, 20251128205837, 20251128213045 e 20251208220818, e
+-- 20251209002217 / 20251210150959 já reaplicam de forma idempotente. Este
+-- arquivo não acrescentava nada.
+--
+-- Mantido (sem efeito) em vez de apagado para não abrir buraco na sequência de
+-- versões registrada pelo Supabase.
+-- ============================================================================

@@ -1,0 +1,11 @@
+-- Pente-fino de segurança (18/11): remove a extensão `http`.
+--
+-- Ela estava no schema `public`, e `anon` e `authenticated` executavam as 19 funções dela pela
+-- API REST (`/rest/v1/rpc/http_get`, `http_post`...): qualquer um com a chave anônima do front
+-- poderia mandar o servidor do banco buscar qualquer URL e devolver a resposta (SSRF).
+-- Ninguém usa: nenhuma função do banco, nenhum job do cron (os 4 que chamam Edge usam
+-- `net.http_post`, do pg_net), nenhuma Edge, nada no front. Criada em 20260819120000 para
+-- gatilhos antigos que depois passaram ao pg_net.
+--
+-- SEM cascade: se algo depender dela, esta migration falha em vez de apagar junto.
+drop extension if exists http;

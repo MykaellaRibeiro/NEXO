@@ -1,0 +1,30 @@
+-- §8 133 (tech lead, 11/11): a fila da IA deixa de ser legível pela API.
+--
+-- Antes: a policy PERMISSIVE "Tenant members access nina_processing_queue" (ALL,
+-- `tenant_id is not null and is_tenant_member(tenant_id)`) + o grant SELECT de
+-- `authenticated` deixavam QUALQUER membro (agent e viewer inclusive) ler `context_data`
+-- (nome do contato, phone_number_id, marcador de follow-up) e `error_message` da empresa
+-- toda. INSERT/UPDATE/DELETE de `authenticated` já não existiam (só SELECT).
+--
+-- Conferido em 11/11 antes de tirar:
+--   - front (src): nenhuma leitura da tabela (só texto no SystemRoadmap e os tipos gerados);
+--   - quem lê/escreve: Edges e scripts de QA com service_role, e funções SECURITY DEFINER
+--     (claim_nina_processing_batch, reiniciar_historico_do_contato, platform_tenant_health,
+--     ia_nao_respondeu); `cleanup_processed_queues` é INVOKER mas só postgres/service_role
+--     executam; nenhuma view nem policy de outra tabela cita a fila; fora da publicação
+--     do realtime.
+-- Por isso: ninguém pela API (nem owner/admin). O que a tela precisa da fila sai por RPC
+-- (ia_nao_respondeu: só conversa, quando e motivo em código).
+--
+-- As 2 policies RESTRICTIVE ("Insert/Update exige conversa e contato do tenant") ficam: sem
+-- permissiva nem grant elas não liberam nada, e seguem valendo se um grant voltar.
+--
+-- Backup da policy e dos grants de antes: fora do repo,
+-- nexo-dumps\S8-133-135-NS-2026-11-11\policies-grants-view-cron-antes.json. Para voltar:
+--   create policy "Tenant members access nina_processing_queue" on public.nina_processing_queue
+--     as permissive for all to authenticated
+--     using ((tenant_id is not null) and is_tenant_member(tenant_id))
+--     with check ((tenant_id is not null) and is_tenant_member(tenant_id));
+--   grant select on public.nina_processing_queue to authenticated;
+drop policy if exists "Tenant members access nina_processing_queue" on public.nina_processing_queue;
+revoke select on public.nina_processing_queue from authenticated;

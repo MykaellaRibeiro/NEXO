@@ -1,0 +1,16 @@
+# Este repo roda com `core.autocrlf=true` e, ate 28/08, nao tinha .gitattributes
+# nenhum. Sem esta linha, o Git decide sozinho o que e texto: PNG que passe pela
+# heuristica de deteccao tem LF trocado por CRLF no checkout e chega ao disco
+# CORROMPIDO, com tamanho plausivel e nome certo. O sintoma e a imagem sumindo
+# da tela sem erro no build — foi o que se investigou nos logos da Sidebar em
+# 28/08 (os tres estavam integros: magic byte correto e tamanho identico ao blob,
+# entao a causa era outra). A linha entra como rede de protecao, nao como
+# conserto de dado: blob ja commitado nao muda por causa dela.
+#
+# `binary` e atalho para `-text -diff`: nao converte fim de linha e nao tenta
+# fazer diff textual.
+#
+# SO `*.png` de proposito — foi o que o passo pediu. As outras extensoes
+# binarias do repo (ico, jpg, woff, zip) continuam expostas a mesma classe e
+# estao registradas em "fora do escopo" no ROTEIRO-MVP.
+*.png binary

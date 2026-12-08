@@ -1,0 +1,30 @@
+-- ============================================================================
+-- EDIÇÃO DE MIGRATION HISTÓRICA — exceção autorizada no Passo 4 (NEXO 2.0)
+-- ============================================================================
+-- A regra do projeto é "migration aplicada não se edita, se corrige com outra".
+-- Aqui a exceção foi autorizada porque, neste momento, NENHUM ambiente depende
+-- do conteúdo antigo: o banco de construção está sendo reconstruído do zero a
+-- partir desta própria cadeia, e o projeto de produção ainda não existe.
+-- A regra volta a valer no minuto em que o projeto de produção existir.
+--
+-- O QUE SAIU E POR QUÊ
+-- Este arquivo continha 9 `ALTER PUBLICATION supabase_realtime ADD TABLE ...`
+-- sem guarda, para tabelas que JÁ tinham sido adicionadas à publicação por
+-- migrations anteriores. Em replay do zero isso aborta a cadeia com
+--   ERROR: relation "messages" is already member of publication
+--   "supabase_realtime" (SQLSTATE 42710)
+-- Foi assim que o `supabase db reset --linked` falhou.
+--
+-- As instruções foram REMOVIDAS, e não guardadas com IF/EXCEPTION, porque não
+-- acrescentavam nada: as 9 tabelas já estão na publicação antes daqui. Guardar
+-- teria preservado um arquivo que é no-op, escondendo a duplicação atrás de um
+-- IF em vez de eliminá-la. Onde cada tabela entra de verdade:
+--   messages, conversations, contacts  -> 20251126124558
+--   appointments                       -> 20251128205837
+--   teams, team_functions, team_members-> 20251128213045
+--   deals, pipeline_stages             -> 20251208220818
+-- E 20251209002217 / 20251210150959 já reaplicam de forma idempotente.
+--
+-- Este arquivo é mantido (vazio de efeito) em vez de apagado para não abrir
+-- buraco na sequência de versões que o Supabase registra.
+-- ============================================================================

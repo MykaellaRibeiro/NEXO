@@ -1,0 +1,413 @@
+/* Tokens do docs/04-DESIGN.md v1.5, §1–§5. Único lugar com hex e rgba do src/.
+   Claro em :root, escuro em .dark (classe posta no <html> pelo script do index.html). */
+
+@font-face {
+  font-family: "Aventa";
+  src: url("/fonts/Aventa-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Aventa";
+  src: url("/fonts/Aventa-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Aventa";
+  src: url("/fonts/Aventa-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Aventa";
+  src: url("/fonts/Aventa-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* F127 · Reserva com as medidas da Aventa: até a Aventa chegar, o texto sai no Arial (ou nos
+   equivalentes de medida, Helvetica e Liberation Sans) ajustado à largura média e à altura dela,
+   peso a peso; a troca (swap) não desloca o layout e nenhuma fonte a mais segura a carga.
+   size-adjust = largura da Aventa / a do Arial numa amostra de texto da tela, medida no Chrome
+   (com o kerning; tests/e2e-front/F127/ferramentas/reserva.mjs); ascent/descent/line-gap = os da
+   Aventa (≈ 764/236/235 por 1000, do arquivo de cada peso) divididos pelo size-adjust. */
+@font-face {
+  font-family: "Aventa Reserva";
+  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans");
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 105.5%;
+  ascent-override: 72.23%;
+  descent-override: 22.56%;
+  line-gap-override: 22.27%;
+}
+@font-face {
+  font-family: "Aventa Reserva";
+  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans");
+  font-weight: 500;
+  font-display: swap;
+  size-adjust: 106.04%;
+  ascent-override: 72.05%;
+  descent-override: 22.26%;
+  line-gap-override: 22.16%;
+}
+@font-face {
+  font-family: "Aventa Reserva";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Liberation Sans Bold");
+  font-weight: 600;
+  font-display: swap;
+  size-adjust: 101.49%;
+  ascent-override: 75.28%;
+  descent-override: 23.25%;
+  line-gap-override: 23.15%;
+}
+@font-face {
+  font-family: "Aventa Reserva";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Liberation Sans Bold");
+  font-weight: 700;
+  font-display: swap;
+  size-adjust: 102.04%;
+  ascent-override: 74.97%;
+  descent-override: 23.03%;
+  line-gap-override: 23.03%;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* D19b · as cores que `teams.color` guarda: os mesmos 6 tokens e valores da main
+       (src/index.css da origin/main, --team-swatch-*), identidade do time, independente do
+       tema. A tela grava o valor calculado do token (getComputedStyle), como a main. */
+    --team-swatch-accent: #a78bfa;
+    --team-swatch-info: #818cf8;
+    --team-swatch-teal: #5eead4;
+    --team-swatch-success: #34d399;
+    --team-swatch-warning: #e8b64c;
+    --team-swatch-danger: #f87171;
+    color-scheme: light;
+
+    /* §1 */
+    --bg: #F6F6F6;
+    --bg-subtle: #EFEEF4;
+    --surface: #FFFFFF;
+    --surface-hover: #E9E7F0;
+    --border: #E1DFE9;
+    --border-strong: #8D889B;
+    --text: #130B33;
+    --text-muted: #4F4F4F;
+    --text-faint: #646464;
+    --primary: #7B3EFF;
+    --primary-text: #5C2ED6;
+    --primary-hover: #5C2ED6;
+    --primary-foreground: #FFFFFF;
+    --primary-soft: rgba(123, 62, 255, 0.10);
+    --success: #137638;
+    --warning: #A64C09;
+    --danger: #C51F1F;
+    --info: #0369A1;
+    --success-soft: #1376381A;
+    --warning-soft: #A64C091A;
+    --danger-soft: #C51F1F1A;
+    --info-soft: #0369A11A;
+    /* D04d · origem do contato (docs/04-DESIGN.md §1): ícone + texto, nunca só cor. */
+    --origem-whatsapp: var(--success);
+    --origem-whatsapp-soft: var(--success-soft);
+    --origem-link: #B73D0B;
+    --origem-link-soft: #B73D0B1A;
+    --origem-landing: #7C3AED;
+    --origem-landing-soft: #7C3AED1A;
+    --origem-meta: #1D4ED8;
+    --origem-meta-soft: #1D4ED81A;
+    /* D04d · card do Kanban (§8): sólido no claro, gradiente no escuro. */
+    --kanban-card-fundo: var(--surface);
+    /* D04d · cor da etapa (§8, card do Kanban): apontam para tokens que já existem. */
+    --stage-roxo: var(--primary-text);
+    --stage-azul: var(--origem-meta);
+    --stage-verde: var(--success);
+    --stage-ambar: var(--warning);
+    --stage-vermelho: var(--danger);
+    --stage-neutro: var(--text-faint);
+    --nav-hover: rgba(123, 62, 255, 0.07);
+    --nav-active-bg: #FFFFFF;
+    --nav-active-ring: transparent;
+    --divider: rgba(19, 11, 51, 0.07);
+    --field: rgba(19, 11, 51, 0.04);
+    /* D26.1 · bandejas do funil do Dashboard (referência v15), da mais clara (0) à mais
+       escura (4): frente, tampa, oco da tampa, borda e texto. */
+    --bandeja-0-frente: rgba(255, 255, 255, 0.78);
+    --bandeja-0-tampa: #FFFFFF;
+    --bandeja-0-oco: rgba(19, 11, 51, 0.07);
+    --bandeja-0-borda: rgba(255, 255, 255, 1);
+    --bandeja-0-texto: #130B33;
+    --bandeja-1-frente: rgba(233, 225, 255, 0.85);
+    --bandeja-1-tampa: #F4F0FF;
+    --bandeja-1-oco: rgba(92, 46, 214, 0.10);
+    --bandeja-1-borda: #FFFFFF;
+    --bandeja-1-texto: #130B33;
+    --bandeja-2-frente: #9B78FF;
+    --bandeja-2-tampa: #C4B0FF;
+    --bandeja-2-oco: rgba(60, 25, 160, 0.22);
+    --bandeja-2-borda: #B79DFF;
+    --bandeja-2-texto: #FFFFFF;
+    --bandeja-3-frente: #7B3EFF;
+    --bandeja-3-tampa: #A27DFF;
+    --bandeja-3-oco: rgba(40, 14, 120, 0.28);
+    --bandeja-3-borda: #9065FF;
+    --bandeja-3-texto: #FFFFFF;
+    --bandeja-4-frente: #5C2ED6;
+    --bandeja-4-tampa: #8A62F0;
+    --bandeja-4-oco: rgba(25, 8, 90, 0.32);
+    --bandeja-4-borda: #7449E6;
+    --bandeja-4-texto: #FFFFFF;
+    --bandeja-sombra-cor: #34188C;
+    --bandeja-sombra-opacidade: 0.20;
+    --bandeja-brilho: #FFFFFF;
+    --bandeja-chamada-sombra: #2A1270;
+
+    /* §1.1 fundo de luz */
+    --mancha-1: #B197FF;
+    --mancha-1-opacidade: 0.30;
+    --mancha-2: #D3C3FF;
+    --mancha-2-opacidade: 0.55;
+    --mancha-3: #B197FF;
+    --mancha-3-opacidade: 0.10;
+    /* Largura do esmaecimento da borda (o σ de um desfoque gaussiano). */
+    --mancha-difusao: 70px;
+
+    /* §1.2 vidro */
+    --glass-bg: rgba(255, 255, 255, 0.58);
+    --glass-border: rgba(255, 255, 255, 0.85);
+    --glass-blur: blur(22px) saturate(160%);
+    --glass-shadow: inset 0 1px 0 #FFFFFF, 0 1px 2px rgba(19, 11, 51, 0.04), 0 16px 40px -12px rgba(52, 24, 140, 0.16);
+    --glass-control-bg: rgba(255, 255, 255, 0.60);
+    --glass-control-border: rgba(255, 255, 255, 0.90);
+    --tile-bg: rgba(255, 255, 255, 0.62);
+    --tile-border: rgba(255, 255, 255, 0.95);
+
+    /* §4 */
+    --sidebar-width: 236px;
+    --sidebar-collapsed: 72px;
+    --page-gap: 16px;
+    --row-height: 52px;
+    --control-height: 32px;
+    --control-height-sm: 28px;
+    --button-height: 38px;
+    --field-height: 46px;
+    --touch-height: 40px;
+    --form-width: 640px;
+    --toggle-width: 32px;
+    --toggle-height: 18px;
+    --modal-width-sm: 440px;
+    --modal-width-md: 600px;
+
+    /* §5 */
+    --radius-sm: 4px;
+    --radius-control: 11px;
+    --radius-tile: 12px;
+    --radius-panel: 18px;
+    --radius-full: 999px;
+    --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.08);
+    --shadow-card: 0 1px 2px rgba(19, 11, 51, 0.05), 0 6px 14px -8px rgba(19, 11, 51, 0.12);
+    --shadow-primary: 0 8px 20px -8px rgba(123, 62, 255, 0.8);
+    --shadow-nav-active: 0 1px 2px rgba(19, 11, 51, 0.06), 0 6px 16px -6px rgba(92, 46, 214, 0.35);
+  }
+
+  .dark {
+    color-scheme: dark;
+
+    --bg: #0B0720;
+    --bg-subtle: #1A1040;
+    --surface: #1C1340;
+    --surface-hover: #2A1F55;
+    --border: #2E2457;
+    --border-strong: #6E63A0;
+    --text: #F6F6F6;
+    --text-muted: #ACAAB7;
+    --text-faint: #928EA0;
+    --primary: #7B3EFF;
+    --primary-text: #B197FF;
+    --primary-hover: #5C2ED6;
+    --primary-foreground: #FFFFFF;
+    --primary-soft: rgba(123, 62, 255, 0.20);
+    --success: #4ADE80;
+    --warning: #FBBF24;
+    --danger: #F87171;
+    --info: #38BDF8;
+    --success-soft: #4ADE8024;
+    --warning-soft: #FBBF2424;
+    --danger-soft: #F8717124;
+    --info-soft: #38BDF824;
+    --origem-link: #FB923C;
+    --origem-link-soft: #FB923C24;
+    --origem-landing: #B197FF;
+    --origem-landing-soft: #B197FF24;
+    --origem-meta: #60A5FA;
+    --origem-meta-soft: #60A5FA24;
+    --kanban-card-fundo: linear-gradient(180deg, #1A1142, #150D37);
+    --nav-hover: rgba(177, 151, 255, 0.08);
+    --nav-active-bg: rgba(123, 62, 255, 0.20);
+    --nav-active-ring: rgba(177, 151, 255, 0.22);
+    --divider: rgba(255, 255, 255, 0.07);
+    --field: rgba(255, 255, 255, 0.05);
+    --bandeja-0-frente: rgba(255, 255, 255, 0.14);
+    --bandeja-0-tampa: rgba(255, 255, 255, 0.26);
+    --bandeja-0-oco: rgba(0, 0, 0, 0.25);
+    --bandeja-0-borda: rgba(255, 255, 255, 0.30);
+    --bandeja-0-texto: #F6F6F6;
+    --bandeja-1-frente: rgba(177, 151, 255, 0.24);
+    --bandeja-1-tampa: rgba(200, 180, 255, 0.36);
+    --bandeja-1-oco: rgba(0, 0, 0, 0.25);
+    --bandeja-1-borda: rgba(200, 180, 255, 0.40);
+    --bandeja-1-texto: #F6F6F6;
+    --bandeja-2-frente: #8A62F7;
+    --bandeja-2-tampa: #B197FF;
+    --bandeja-2-oco: rgba(20, 8, 70, 0.35);
+    --bandeja-2-borda: #A383F5;
+    --bandeja-2-texto: #FFFFFF;
+    --bandeja-3-frente: #7B3EFF;
+    --bandeja-3-tampa: #9C76FF;
+    --bandeja-3-oco: rgba(20, 8, 70, 0.38);
+    --bandeja-3-borda: #8A5CFF;
+    --bandeja-3-texto: #FFFFFF;
+    --bandeja-4-frente: #5C2ED6;
+    --bandeja-4-tampa: #7D57EC;
+    --bandeja-4-oco: rgba(15, 5, 55, 0.42);
+    --bandeja-4-borda: #6A3BE0;
+    --bandeja-4-texto: #FFFFFF;
+    --bandeja-sombra-cor: #000000;
+    --bandeja-sombra-opacidade: 0.5;
+
+    --mancha-1: #7B3EFF;
+    --mancha-1-opacidade: 0.42;
+    --mancha-2: #5C2ED6;
+    --mancha-2-opacidade: 0.50;
+    --mancha-3: #B197FF;
+    --mancha-3-opacidade: 0.10;
+    --mancha-difusao: 80px;
+
+    --glass-bg: rgba(11, 7, 32, 0.55);
+    --glass-border: rgba(255, 255, 255, 0.09);
+    --glass-blur: blur(24px) saturate(160%);
+    --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 24px 48px -16px rgba(0, 0, 0, 0.55);
+    --glass-control-bg: rgba(255, 255, 255, 0.05);
+    --glass-control-border: rgba(255, 255, 255, 0.09);
+    --tile-bg: rgba(255, 255, 255, 0.04);
+    --tile-border: rgba(255, 255, 255, 0.07);
+
+    --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.5);
+    --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 22px -12px rgba(0, 0, 0, 0.7);
+    --shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 24px -8px rgba(123, 62, 255, 0.9);
+    --shadow-nav-active: inset 0 0 0 1px var(--nav-active-ring);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-bg text-body text-text font-sans antialiased;
+  }
+
+  ::selection {
+    @apply bg-primary text-primary-foreground;
+  }
+
+  :focus-visible {
+    @apply outline-none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* §1.2 vidro: só lateral, card de indicador, bloco, coluna do Kanban e controles do
+     cabeçalho. As telas públicas não têm vidro. */
+  .vidro {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    border-radius: var(--radius-panel);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+  /* Destaque sobre vidro: --primary-soft em camada por cima de --glass-bg. */
+  .vidro-destaque {
+    background-color: var(--glass-bg);
+    background-image: linear-gradient(var(--primary-soft), var(--primary-soft));
+  }
+  .vidro-controle {
+    background: var(--glass-control-bg);
+    border: 1px solid var(--glass-control-border);
+    border-radius: var(--radius-control);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  /* §8 telas públicas: a única mancha, parada, no canto superior esquerdo do painel. */
+  .mancha-painel {
+    background: radial-gradient(
+      120% 80% at 0% 0%,
+      color-mix(in srgb, var(--mancha-1) calc(var(--mancha-1-opacidade) * 100%), transparent),
+      transparent 70%
+    );
+  }
+
+  /* §1.1 fundo de luz: só atrás da página, nunca em componente. */
+  .fundo-luz {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  /* Sem filter: blur. O gradiente já desenha o círculo desfocado: a caixa cresce 2σ por
+     lado (a margem negativa mantém o centro) e a borda segue a curva do desfoque
+     gaussiano (98 %, 84 %, 50 %, 16 %, 0 % em r−2σ, r−σ, r, r+σ, r+2σ). */
+  .mancha {
+    --s: var(--mancha-difusao);
+    --r: calc(var(--d) / 2);
+    position: absolute;
+    width: calc(var(--d) + 4 * var(--s));
+    height: calc(var(--d) + 4 * var(--s));
+    margin: calc(-2 * var(--s));
+    background: radial-gradient(
+      closest-side,
+      var(--cor) calc(var(--r) - 2 * var(--s)),
+      color-mix(in srgb, var(--cor) 84%, transparent) calc(var(--r) - var(--s)),
+      color-mix(in srgb, var(--cor) 50%, transparent) var(--r),
+      color-mix(in srgb, var(--cor) 16%, transparent) calc(var(--r) + var(--s)),
+      transparent calc(var(--r) + 2 * var(--s))
+    );
+    will-change: transform;
+  }
+  .mancha-1 { --d: 640px; --cor: var(--mancha-1); right: -160px; top: -240px; opacity: var(--mancha-1-opacidade); }
+  .mancha-2 { --d: 560px; --cor: var(--mancha-2); left: 120px; bottom: -240px; opacity: var(--mancha-2-opacidade); }
+  .mancha-3 { --d: 360px; --cor: var(--mancha-3); left: 50%; top: 38%; opacity: var(--mancha-3-opacidade); }
+  /* Movimento só no escuro, só transform. */
+  .dark .mancha-1 { animation: mancha-1 22s ease-in-out infinite alternate; }
+  .dark .mancha-2 { animation: mancha-2 26s ease-in-out infinite alternate; }
+  .dark .mancha-3 { animation: mancha-3 18s ease-in-out infinite alternate; }
+  .fundo-luz[data-pausado] .mancha { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .dark .mancha { animation: none; }
+  }
+  @keyframes mancha-1 { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-240px, 180px) scale(1.15); } 100% { transform: translate(-90px, 340px) scale(0.95); } }
+  @keyframes mancha-2 { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(280px, -200px) scale(1.1); } 100% { transform: translate(520px, -60px) scale(1.2); } }
+  @keyframes mancha-3 { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-220px, -140px) scale(1.3); } 100% { transform: translate(180px, 90px) scale(0.9); } }
+}

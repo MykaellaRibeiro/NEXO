@@ -1,0 +1,11 @@
+-- ============================================================================
+-- B9.1 — drop da RPC update_client_memory(p_contact_id uuid, p_new_memory jsonb).
+--
+-- Gravava por contact_id sem olhar tenant. Sem chamador desde o B1.3: o
+-- analyze-conversation faz UPDATE direto com tenant (analyze-conversation:140).
+-- Conferido em 27/09: grep em src/, supabase/functions/, tests/ e scripts/ só
+-- acha comentário (analyze-conversation:24, :140), texto de documentação
+-- (SystemRoadmap.tsx:1209) e o types.ts gerado; nenhuma função SQL a chama.
+-- Sem CASCADE: se algo ainda dependesse dela, o DROP falha.
+-- ============================================================================
+drop function public.update_client_memory(uuid, jsonb);
